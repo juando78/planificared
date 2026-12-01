@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>PlanificaRed Santiago</title>
+<style>
+:root{
+  --azul:#0B3D91; --azul2:#1659C7; --azulc:#E8F0FD; --fondo:#F2F5FA; --texto:#16213A; --gris:#5B6478;
+  --borde:#DCE3EE; --amarillo:#FFF4C2; --amarilloB:#E9C200; --verde:#1E9E4A; --naranjo:#F28C18;
+  --metro:#D7262E; --bus:#1F6FE0; --tren:#7A3FB8; --cam:#E3B100; --oscuro:#0A2463;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--fondo);color:var(--texto);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px}
+button{font:inherit;color:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:10;background:var(--azul);color:#fff;
+  padding:14px 14px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+header .back{background:rgba(255,255,255,.15);border:0;border-radius:10px;width:40px;height:40px;
+  display:flex;align-items:center;justify-content:center;flex:none}
+header .back[hidden]{display:none}
+header h1{font-size:18px;margin:0;line-height:1.2;font-weight:700}
+header small{display:block;font-size:12px;opacity:.8;font-weight:400}
+.aviso{background:var(--amarillo);border-bottom:2px solid var(--amarilloB);font-size:13px;
+  padding:7px 14px;display:flex;gap:8px;align-items:center;color:#5A4600}
+main{padding:14px 14px 90px;max-width:640px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:14px;margin-bottom:12px;
+  box-shadow:0 1px 3px rgba(16,33,58,.06)}
+.card h2{font-size:17px;margin:0 0 6px}
+.card p{margin:4px 0;color:var(--gris);font-size:14px;line-height:1.4}
+.tap{display:block;width:100%;text-align:left;border:1px solid var(--borde)}
+.tap:active{transform:scale(.99);background:#FAFBFE}
+.hero{background:linear-gradient(135deg,var(--azul),var(--azul2));color:#fff;border-radius:18px;padding:20px;margin-bottom:14px}
+.hero h2{margin:0 0 6px;font-size:22px}
+.hero p{margin:0;opacity:.9;font-size:14px;line-height:1.4}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:14px 12px;text-align:left;min-height:108px}
+.tile .ico{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  background:var(--azulc);color:var(--azul);margin-bottom:8px}
+.tile b{display:block;font-size:15px}
+.tile span{font-size:12px;color:var(--gris)}
+.hu{display:inline-block;font-size:11px;font-weight:700;color:var(--azul);background:var(--azulc);
+  border-radius:6px;padding:2px 6px;margin-left:4px;vertical-align:middle}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:12px;
+  padding:14px;font-weight:700;background:var(--azul);color:#fff;margin-top:8px}
+.btn.sec{background:#fff;color:var(--azul);border:1.5px solid var(--azul)}
+.btn.alerta{background:var(--naranjo)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.chip{border:1.5px solid var(--borde);background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--azul);border-color:var(--azul);color:#fff;font-weight:600}
+.metrics{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.m{background:var(--fondo);border-radius:10px;padding:7px 9px;font-size:13px;flex:1;min-width:80px}
+.m b{display:block;font-size:17px;color:var(--texto)}
+.m span{color:var(--gris);font-size:12px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px}
+.oc-Bajo{background:#DDF5E4;color:#14703A}.oc-Medio{background:#FFF0CC;color:#8A5B00}.oc-Alto{background:#FDE0E0;color:#A11A1A}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.alt-letter{width:34px;height:34px;border-radius:10px;background:var(--azul);color:#fff;font-weight:800;
+  display:flex;align-items:center;justify-content:center;flex:none}
+.modes{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.mode{font-size:11px;font-weight:700;color:#fff;border-radius:6px;padding:3px 6px}
+.mode.cam{background:var(--cam);color:#3D3000}.mode.metro{background:var(--metro)}.mode.bus{background:var(--bus)}
+.mode.tren{background:var(--tren)}.mode.trans{background:var(--naranjo)}
+.arrow{color:var(--gris);font-size:11px}
+.steps{list-style:none;margin:0;padding:0}
+.step{display:flex;gap:12px;position:relative;padding-bottom:14px}
+.step:last-child{padding-bottom:0}
+.step .dot{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:12px;font-weight:800;z-index:1}
+.step:not(:last-child)::before{content:"";position:absolute;left:14px;top:30px;bottom:0;width:2px;background:var(--borde)}
+.step .txt b{display:block;font-size:15px}
+.step .txt span{font-size:13px;color:var(--gris)}
+.step.now .dot{box-shadow:0 0 0 4px rgba(242,140,24,.35)}
+.step.done{opacity:.45}
+.tabs{display:flex;background:#fff;border:1px solid var(--borde);border-radius:12px;padding:4px;margin-bottom:12px}
+.tabs button{flex:1;border:0;background:none;padding:10px 4px;border-radius:9px;font-size:14px;color:var(--gris)}
+.tabs button.on{background:var(--azul);color:#fff;font-weight:700}
+.map{width:100%;height:auto;display:block;border-radius:12px;background:#EEF2F7}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--gris);margin-top:10px}
+.legend i{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin-right:4px}
+.legend i.dot{width:10px;height:10px;border-radius:50%}
+.banner{border-radius:14px;padding:14px;margin-bottom:12px;display:flex;gap:12px;align-items:flex-start}
+.banner.warn{background:#FFF1E2;border:1.5px solid var(--naranjo)}
+.banner.ok{background:#E3F6EA;border:1.5px solid var(--verde)}
+.banner.info{background:var(--azulc);border:1.5px solid var(--azul2)}
+.banner b{display:block;margin-bottom:2px}
+.banner p{margin:0;font-size:14px;color:var(--texto);line-height:1.4}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--borde)}
+.toggle:last-child{border-bottom:0}
+.toggle span small{display:block;color:var(--gris);font-size:12px}
+.sw{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:15px;background:#C7CFDB;position:relative;flex:none;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw:checked{background:var(--verde)}.sw:checked::after{left:23px}
+label.f{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+select,textarea,input[type=text]{width:100%;border:1.5px solid var(--borde);border-radius:10px;padding:12px;font:inherit;background:#fff;color:var(--texto)}
+textarea{min-height:90px;resize:vertical}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{border:1.5px solid var(--borde);background:#fff;border-radius:10px;padding:10px;font-size:14px;text-align:left}
+.opt.on{border-color:var(--azul);background:var(--azulc);font-weight:700;color:var(--azul)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:12px}
+.kpi b{font-size:26px;color:var(--azul);display:block}
+.kpi span{font-size:13px;color:var(--gris)}
+.bar{height:6px;background:var(--borde);border-radius:3px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--verde)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:8px 4px;border-bottom:1px solid var(--borde);vertical-align:top}
+td:first-child{color:var(--gris)}
+.err{color:#B3261E;font-size:13px;margin-top:6px}
+.center{text-align:center}
+.big-ok{width:72px;height:72px;border-radius:50%;background:var(--verde);color:#fff;display:flex;align-items:center;justify-content:center;margin:10px auto}
+.foot{font-size:12px;color:var(--gris);text-align:center;margin-top:18px;line-height:1.5}
+.tl{border-left:2px solid var(--azul2);margin-left:6px;padding-left:14px}
+.tl div{position:relative;margin-bottom:12px;font-size:14px}
+.tl div::before{content:"";position:absolute;left:-21px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--azul2)}
+.tl small{color:var(--gris);display:block}
+.screen{animation:in .18s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <button class="back" id="backBtn" aria-label="Volver" hidden onclick="goBack()">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <h1 id="title">PlanificaRed Santiago<small>Planificación intermodal</small></h1>
+</header>
+<div class="aviso" role="note">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="#8A6D00"><path d="M12 2L1 21h22L12 2zm0 6l1 7h-2l1-7zm0 9.5a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z"/></svg>
+  <span><b>Información simulada.</b> Prototipo académico, no son datos oficiales ni en tiempo real.</span>
+</div>
+<main id="app"></main>
+
+<script>
+/* ============================ DATOS SIMULADOS ============================ */
+// Tipos de tramo: cam (caminata), metro, bus, tren, trans (transbordo)
+const ESC = [
+ { id:1, origen:"San Joaquín", destino:"Maipú", zona:"Sur → Poniente",
+   alts:[
+    {k:"A", t:48, tr:1, cam:450, oc:"Medio", seg:[
+      {m:"cam", d:"Caminar a Estación San Joaquín", min:4, mts:250},
+      {m:"metro", d:"Metro Línea 5 · San Joaquín → Plaza de Maipú", min:36, l:"L5", oc:"Medio"},
+      {m:"trans", d:"Transbordo en Plaza de Maipú a Bus Red", min:3, mts:100},
+      {m:"bus", d:"Bus Red (recorrido simulado) · 4 paradas", min:3, l:"Bus", oc:"Bajo"},
+      {m:"cam", d:"Caminar al destino en Maipú", min:2, mts:100}]},
+    {k:"B", t:56, tr:0, cam:600, oc:"Alto", seg:[
+      {m:"cam", d:"Caminar al paradero de Bus Red", min:5, mts:300},
+      {m:"bus", d:"Bus Red directo (recorrido simulado) · 31 paradas", min:48, l:"Bus", oc:"Alto"},
+      {m:"cam", d:"Caminar al destino en Maipú", min:3, mts:300}]},
+    {k:"C", t:52, tr:2, cam:250, oc:"Bajo", seg:[
+      {m:"cam", d:"Caminar a Estación San Joaquín", min:2, mts:100},
+      {m:"metro", d:"Metro Línea 5 · San Joaquín → Ñuble", min:7, l:"L5", oc:"Medio"},
+      {m:"trans", d:"Transbordo en Ñuble a Línea 6", min:3, mts:50},
+      {m:"metro", d:"Metro Línea 6 · Ñuble → Cerrillos", min:11, l:"L6", oc:"Bajo"},
+      {m:"trans", d:"Transbordo en Cerrillos a Bus Red", min:4},
+      {m:"bus", d:"Bus Red (recorrido simulado) · 14 paradas", min:22, l:"Bus", oc:"Bajo"},
+      {m:"cam", d:"Caminar al destino en Maipú", min:3, mts:100}]}
+ ]},
+ { id:2, origen:"Tobalaba", destino:"Ciudad Empresarial", zona:"Oriente → Norte",
+   alts:[
+    {k:"A", t:34, tr:1, cam:400, oc:"Alto", seg:[
+      {m:"cam", d:"Caminar a Estación Tobalaba", min:2, mts:150},
+      {m:"metro", d:"Metro Línea 1 · Tobalaba → Escuela Militar", min:6, l:"L1", oc:"Alto"},
+      {m:"trans", d:"Transbordo en Escuela Militar a Bus Red", min:4, mts:100},
+      {m:"bus", d:"Bus Red (recorrido simulado) · 12 paradas", min:19, l:"Bus", oc:"Medio"},
+      {m:"cam", d:"Caminar a Ciudad Empresarial", min:3, mts:150}]},
+    {k:"B", t:42, tr:0, cam:550, oc:"Medio", seg:[
+      {m:"cam", d:"Caminar al paradero de Bus Red", min:4, mts:250},
+      {m:"bus", d:"Bus Red directo (recorrido simulado) · 22 paradas", min:34, l:"Bus", oc:"Medio"},
+      {m:"cam", d:"Caminar a Ciudad Empresarial", min:4, mts:300}]},
+    {k:"C", t:38, tr:2, cam:220, oc:"Bajo", seg:[
+      {m:"cam", d:"Caminar a Estación Tobalaba", min:1, mts:70},
+      {m:"metro", d:"Metro Línea 1 · Tobalaba → Manquehue", min:5, l:"L1", oc:"Medio"},
+      {m:"trans", d:"Transbordo en Manquehue a Bus Red", min:3, mts:50},
+      {m:"bus", d:"Bus Red por Vespucio (simulado) · 8 paradas", min:12, l:"Bus", oc:"Bajo"},
+      {m:"trans", d:"Transbordo a Bus Red alimentador", min:3},
+      {m:"bus", d:"Bus Red alimentador (simulado) · 9 paradas", min:11, l:"Bus", oc:"Bajo"},
+      {m:"cam", d:"Caminar a Ciudad Empresarial", min:3, mts:100}]}
+ ]},
+ { id:3, origen:"Estación Central", destino:"Mall Plaza Vespucio", zona:"Centro → Sur oriente",
+   alts:[
+    {k:"A", t:44, tr:1, cam:350, oc:"Alto", seg:[
+      {m:"cam", d:"Caminar a Estación Central (Metro)", min:2, mts:150},
+      {m:"metro", d:"Metro Línea 1 · Estación Central → Baquedano", min:12, l:"L1", oc:"Alto"},
+      {m:"trans", d:"Transbordo en Baquedano a Línea 5", min:4, mts:100},
+      {m:"metro", d:"Metro Línea 5 · Baquedano → Bellavista de La Florida", min:22, l:"L5", oc:"Medio"},
+      {m:"cam", d:"Caminar a Mall Plaza Vespucio", min:4, mts:100}]},
+    {k:"B", t:58, tr:0, cam:500, oc:"Medio", seg:[
+      {m:"cam", d:"Caminar al paradero de Bus Red", min:3, mts:200},
+      {m:"bus", d:"Bus Red directo (recorrido simulado) · 35 paradas", min:51, l:"Bus", oc:"Medio"},
+      {m:"cam", d:"Caminar a Mall Plaza Vespucio", min:4, mts:300}]},
+    {k:"C", t:49, tr:2, cam:180, oc:"Bajo", seg:[
+      {m:"cam", d:"Caminar a estación Alameda (Tren)", min:1, mts:80},
+      {m:"tren", d:"Tren · Alameda → Lo Valledor", min:6, l:"Tren", oc:"Bajo"},
+      {m:"trans", d:"Transbordo en Lo Valledor a Línea 6", min:3, mts:50},
+      {m:"metro", d:"Metro Línea 6 · Lo Valledor → Ñuble", min:9, l:"L6", oc:"Bajo"},
+      {m:"trans", d:"Transbordo en Ñuble a Línea 5", min:3},
+      {m:"metro", d:"Metro Línea 5 · Ñuble → Bellavista de La Florida", min:24, l:"L5", oc:"Medio"},
+      {m:"cam", d:"Caminar a Mall Plaza Vespucio", min:3, mts:50}]}
+ ]}
+];
+const MODO = {cam:{n:"Caminata",c:"#E3B100"}, metro:{n:"Metro",c:"#D7262E"}, bus:{n:"Bus Red",c:"#1F6FE0"},
+              tren:{n:"Tren",c:"#7A3FB8"}, trans:{n:"Transbordo",c:"#F28C18"}};
+const OCU_TXT = {Bajo:"Asientos disponibles, viaje cómodo.", Medio:"Algunos pasajeros de pie.", Alto:"Alta demanda, viaje con poco espacio."};
+// Contingencias simuladas por escenario (HU-04): tramo afectado en la alternativa A, ruta alternativa recomendada
+const CONT = {
+ 1:{alt:"A", seg:1, titulo:"Servicio interrumpido en Línea 5", detalle:"Tramo Santa Ana – Plaza de Maipú sin servicio por falla técnica (simulada).", rec:"C"},
+ 2:{alt:"A", seg:3, titulo:"Desvío de Bus Red", detalle:"Recorrido desviado por trabajos en la vía (simulado). Paraderos de Av. Kennedy suspendidos.", rec:"B"},
+ 3:{alt:"A", seg:1, titulo:"Alta congestión en Línea 1", detalle:"Frecuencia reducida entre Estación Central y Baquedano (simulado).", rec:"C"}
+};
+// Accesibilidad (HU-07): elementos no accesibles simulados
+const NO_ACC = {
+ 1:{A:"Transbordo en Plaza de Maipú con escaleras (ascensor fuera de servicio, simulado)", C:"Transbordo en Ñuble con escaleras largas (simulado)"},
+ 2:{A:"Salida Escuela Militar con escaleras (simulado)", C:"Paradero sin rampa en Vespucio (simulado)"},
+ 3:{A:"Transbordo en Baquedano con tramos de escaleras (simulado)", C:"Andén de tren sin ascensor (simulado)"}
+};
+
+/* ============================ ESTADO Y NAVEGACIÓN ============================ */
+const S = { stack:[], esc:1, alt:"A", orden:"tiempo", tab:"pasos", asisPaso:0,
+            pref:{escaleras:true, ascensor:true, caminata:false, transbordos:false},
+            inc:{cat:null, esc:"1", lugar:"", desc:""}, folio:null };
+const app = document.getElementById("app");
+const esc = id => ESC.find(e=>e.id==id);
+const altOf = (e,k) => e.alts.find(a=>a.k===k);
+
+function go(screen, params){ if(params) Object.assign(S,params); S.stack.push(screen); render(); window.scrollTo(0,0); }
+function replace(screen){ S.stack[S.stack.length-1]=screen; render(); window.scrollTo(0,0); }
+function goBack(){ if(S.stack.length>1){ S.stack.pop(); render(); window.scrollTo(0,0); return true;} return false; }
+function home(){ S.stack=["inicio"]; render(); window.scrollTo(0,0); }
+window.appBack = goBack; // usado por el botón atrás de Android
+
+function setTitle(t,sub){ document.getElementById("title").innerHTML = t + (sub?`<small>${sub}</small>`:""); }
+function render(){
+  const cur = S.stack[S.stack.length-1];
+  document.getElementById("backBtn").hidden = S.stack.length<=1;
+  app.innerHTML = `<div class="screen">${SCREENS[cur]()}</div>`;
+  if(AFTER[cur]) AFTER[cur]();
+}
+
+/* ============================ COMPONENTES ============================ */
+const I = {
+ ruta:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 000-7H9a3.5 3.5 0 010-7h6.5"/></svg>',
+ acc:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="4" r="2"/><path d="M12 7v6h5l2 5M12 10H8"/><path d="M9 13a5 5 0 105 6"/></svg>',
+ inc:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3L2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/></svg>',
+ dat:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+ cont:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>',
+ bell:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>',
+ ok:'<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>'
+};
+function modeChips(a){
+  return a.seg.map(s=>`<span class="mode ${s.m}">${s.m==="trans"?"⇄":(s.l||MODO[s.m].n)}</span>`).join('<span class="arrow">›</span>');
+}
+function metrics(a){
+  return `<div class="metrics">
+    <div class="m"><b>${a.t} min</b><span>Tiempo</span></div>
+    <div class="m"><b>${a.tr}</b><span>Transbordo${a.tr===1?"":"s"}</span></div>
+    <div class="m"><b>${a.cam} m</b><span>Caminata</span></div></div>`;
+}
+const ocBadge = oc => `<span class="badge oc-${oc}">● Ocupación ${oc}</span>`;
+function stepsHTML(a, opts={}){
+  return `<ul class="steps">${a.seg.map((s,i)=>{
+    const cls = opts.now===i?"now":(opts.now!=null && i<opts.now?"done":"");
+    const extra = [s.min+" min", s.mts?s.mts+" m":null, s.oc?"Ocupación "+s.oc:null, opts.acc&&s.m!=="cam"?"♿ Ascensor/rampa disponible":null].filter(Boolean).join(" · ");
+    return `<li class="step ${cls}"><div class="dot" style="background:${MODO[s.m].c}">${i+1}</div>
+      <div class="txt"><b>${s.d}</b><span>${extra}</span></div></li>`;}).join("")}</ul>`;
+}
+
+/* ============================ MAPA ILUSTRATIVO (SVG) ============================ */
+// Dibuja un recorrido esquemático. Cada tramo ocupa una fracción del trayecto según su duración.
+function mapSVG(e, a, opt={}){
+  const W=340,H=230, P0={x:34,y:192}, P1={x:306,y:40};
+  const bend = {A:-38, B:44, C:0}; // cada alternativa toma un camino distinto
+  const curve = (t,k)=>{ // curva cuadrática de origen a destino
+    const b = bend[k]||0, cx=(P0.x+P1.x)/2 + b, cy=(P0.y+P1.y)/2 + b*1.4;
+    const wob = k==="C" ? Math.sin(t*Math.PI*3)*16 : 0;
+    return {x:(1-t)*(1-t)*P0.x+2*(1-t)*t*cx+t*t*P1.x + wob, y:(1-t)*(1-t)*P0.y+2*(1-t)*t*cy+t*t*P1.y - wob*.6};
+  };
+  const pathFor=(alt,t0,t1)=>{ let d=""; for(let i=0;i<=16;i++){const p=curve(t0+(t1-t0)*i/16,alt.k); d+=(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1);} return d; };
+  const drawAlt=(alt,style={})=>{
+    let acc=0, out="", nodes=[];
+    alt.seg.forEach((s,i)=>{
+      const t0=acc/alt.t, t1=(acc+s.min)/alt.t; acc+=s.min;
+      const c = style.ghost ? "#9AA6B8" : MODO[s.m].c;
+      const w = s.m==="cam"?4:(s.m==="trans"?5:7);
+      const dash = s.m==="cam"?'stroke-dasharray="2 7"':"";
+      const affected = style.cut===i;
+      out += `<path d="${pathFor(alt,t0,t1)}" stroke="${affected?"#9AA6B8":c}" stroke-width="${w}" fill="none" stroke-linecap="round" ${affected?'stroke-dasharray="6 6"':dash} opacity="${style.ghost?.55:1}"/>`;
+      if(affected){ const p=curve((t0+t1)/2,alt.k); out+=`<g transform="translate(${p.x},${p.y})"><circle r="13" fill="#B3261E"/><path d="M-5-5L5 5M5-5L-5 5" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>`; }
+      if(s.m==="trans") nodes.push(curve((t0+t1)/2,alt.k));
+    });
+    if(!style.ghost) nodes.forEach(p=> out+=`<circle cx="${p.x}" cy="${p.y}" r="7" fill="#F28C18" stroke="#fff" stroke-width="2.5"/>`);
+    return out;
+  };
+  let body="";
+  // fondo: "calles" y manzanas ilustrativas
+  let bg=`<rect width="${W}" height="${H}" fill="#EEF2F7"/>`;
+  for(let x=20;x<W;x+=48) bg+=`<line x1="${x}" y1="0" x2="${x+30}" y2="${H}" stroke="#fff" stroke-width="6"/>`;
+  for(let y=24;y<H;y+=44) bg+=`<line x1="0" y1="${y}" x2="${W}" y2="${y-14}" stroke="#fff" stroke-width="6"/>`;
+  bg+=`<path d="M0 ${H-30} C 90 ${H-60}, 180 ${H-10}, ${W} ${H-55}" stroke="#BFD9F2" stroke-width="10" fill="none" opacity=".8"/>`;
+  if(opt.cont){
+    body += drawAlt(a,{cut:opt.cont.seg});
+    body += drawAlt(altOf(e,opt.cont.rec));
+  } else {
+    if(opt.others) e.alts.filter(x=>x.k!==a.k).forEach(x=> body+=drawAlt(x,{ghost:true}));
+    body += drawAlt(a);
+  }
+  const pin=(p,c,txt,anchor)=>`<g><circle cx="${p.x}" cy="${p.y}" r="10" fill="${c}" stroke="#fff" stroke-width="3"/>
+    <text x="${p.x+(anchor==="end"?-14:14)}" y="${p.y+ (anchor==="end"?22:-12)}" font-size="12" font-weight="700" fill="#16213A" text-anchor="${anchor}" paint-order="stroke" stroke="#fff" stroke-width="4">${txt}</text></g>`;
+  return `<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa ilustrativo de ${e.origen} a ${e.destino}">
+    ${bg}${body}${pin(P0,"#1E9E4A",e.origen,"start")}${pin(P1,"#0A2463",e.destino,"end")}</svg>`;
+}
+function legend(a){
+  const used = new Set(a ? a.seg.map(s=>s.m) : ["cam","metro","bus","tren","trans"]);
+  let h = `<div class="legend"><span><i class="dot" style="background:#1E9E4A"></i>Origen</span><span><i class="dot" style="background:#0A2463"></i>Destino</span>`;
+  ["cam","metro","bus","tren","trans"].forEach(m=>{ if(used.has(m)) h+=`<span><i ${m==="trans"?'class="dot"':""} style="background:${MODO[m].c}"></i>${MODO[m].n}</span>`; });
+  return h+"</div>";
+}
+
+/* ============================ PANTALLAS ============================ */
+const SCREENS = {
+ inicio(){
+  setTitle("PlanificaRed Santiago","Planificación intermodal");
+  return `<div class="hero"><h2>¿A dónde vas hoy?</h2>
+    <p>Compara alternativas de Metro, Bus Red, tren y caminata, y revisa itinerarios con mapa.</p>
+    <button class="btn" style="background:#fff;color:var(--azul);margin-top:14px" onclick="go('planificar')">${I.ruta} Planificar viaje</button></div>
+  <div class="grid">
+    <button class="tile" onclick="go('accesible')"><div class="ico">${I.acc}</div><b>Ruta accesible</b><span>Preferencias de movilidad <span class="hu">HU-07</span></span></button>
+    <button class="tile" onclick="go('contEsc')"><div class="ico" style="background:#FFF1E2;color:#C26A00">${I.cont}</div><b>Contingencias</b><span>Tramos afectados <span class="hu">HU-04</span></span></button>
+    <button class="tile" onclick="go('incidencia')"><div class="ico" style="background:#FDE0E0;color:#A11A1A">${I.inc}</div><b>Reportar incidencia</b><span>Informa una situación <span class="hu">HU-08</span></span></button>
+    <button class="tile" onclick="go('datos')"><div class="ico" style="background:#E3F6EA;color:#14703A">${I.dat}</div><b>Estado de datos</b><span>Cobertura y fuentes <span class="hu">HU-09</span></span></button>
+  </div>
+  <div class="foot">PlanificaRed Santiago · Prototipo 2.0 ET<br>Samuel Montaña Arellano · Juan Domingo González Riveros<br>RQY1101 Ingeniería de Requisitos</div>`;
+ },
+ planificar(){
+  setTitle("Planificar viaje","Elige un escenario · HU-01");
+  return `<p style="color:var(--gris);font-size:14px;margin:0 0 12px">Selecciona uno de los tres escenarios de origen y destino disponibles en el prototipo.</p>
+  ${ESC.map(e=>`<button class="card tap" onclick="go('alternativas',{esc:${e.id},orden:'tiempo'})">
+    <div class="row"><span class="hu" style="margin:0">Escenario ${e.id}</span><span style="color:var(--gris);font-size:12px">${e.zona}</span></div>
+    <h2 style="margin-top:8px"><span style="color:var(--verde)">●</span> ${e.origen}<br><span style="color:var(--oscuro)">●</span> ${e.destino}</h2>
+    <p>${e.alts.length} alternativas · ${Math.min(...e.alts.map(a=>a.t))}–${Math.max(...e.alts.map(a=>a.t))} min</p></button>`).join("")}`;
+ },
+ alternativas(){
+  const e=esc(S.esc);
+  setTitle(`${e.origen} → ${e.destino}`,"Alternativas · HU-01 · HU-02 · HU-05");
+  const key={tiempo:"t",transbordos:"tr",caminata:"cam"}[S.orden];
+  const list=[...e.alts].sort((x,y)=>x[key]-y[key]||x.t-y.t);
+  return `<div class="chips" role="tablist">
+     ${["tiempo","transbordos","caminata"].map(o=>`<button class="chip ${S.orden===o?"on":""}" onclick="S.orden='${o}';render()">Menor ${o}</button>`).join("")}
+   </div>
+   ${list.map((a,i)=>`<button class="card tap" onclick="go('itinerario',{alt:'${a.k}',tab:'pasos'})">
+     <div class="row"><div style="display:flex;gap:10px;align-items:center"><div class="alt-letter">${a.k}</div>
+       <div><b>Alternativa ${a.k}</b>${i===0?`<div style="font-size:12px;color:var(--verde);font-weight:700">★ Mejor por ${S.orden}</div>`:""}</div></div>
+       ${ocBadge(a.oc)}</div>
+     ${metrics(a)}<div class="modes">${modeChips(a)}</div></button>`).join("")}
+   <div class="card"><b style="font-size:14px">Ocupación estimada <span class="hu">HU-05</span></b>
+    <p>Bajo: asientos disponibles · Medio: algunos de pie · Alto: alta demanda. Valores simulados por franja horaria.</p></div>`;
+ },
+ itinerario(){
+  const e=esc(S.esc), a=altOf(e,S.alt);
+  setTitle(`Alternativa ${a.k}`,`${e.origen} → ${e.destino} · HU-03`);
+  let content="";
+  if(S.tab==="pasos") content=`<div class="card">${stepsHTML(a)}</div>`;
+  else if(S.tab==="mapa") content=`<div class="card">${mapSVG(e,a)}${legend(a)}</div>`;
+  else content=`<div class="card">${mapSVG(e,a,{others:true})}${legend(null)}
+     <p style="margin-top:8px">La alternativa seleccionada aparece en color; las demás en gris.</p></div>
+     ${e.alts.map(x=>`<button class="card tap" style="${x.k===a.k?"border:2px solid var(--azul)":""}" onclick="S.alt='${x.k}';render()">
+       <div class="row"><b>Alternativa ${x.k}</b>${ocBadge(x.oc)}</div>${metrics(x)}</button>`).join("")}`;
+  return `<div class="card" style="padding:12px">${metrics(a)}<div style="margin-top:8px">${ocBadge(a.oc)} <span style="font-size:13px;color:var(--gris)">${OCU_TXT[a.oc]}</span></div></div>
+   <div class="tabs">${[["pasos","Paso a paso"],["mapa","Vista general"],["alts","Alternativas"]].map(([k,n])=>`<button class="${S.tab===k?"on":""}" onclick="S.tab='${k}';render()">${n}</button>`).join("")}</div>
+   ${content}
+   <button class="btn" onclick="go('asistencia',{asisPaso:0})">${I.bell} Iniciar asistencia de viaje</button>
+   ${CONT[e.id].alt===a.k?`<button class="btn alerta" onclick="go('contingencia')">${I.cont} Ver contingencia en esta ruta</button>`:""}`;
+ },
+ asistencia(){
+  const e=esc(S.esc), a=altOf(e,S.alt), i=S.asisPaso, s=a.seg[i], next=a.seg.slice(i+1).find(x=>x.m==="trans")||a.seg[a.seg.length-1];
+  const fin = i>=a.seg.length;
+  setTitle("Asistencia de viaje",`Alternativa ${a.k} · HU-06`);
+  if(fin) return `<div class="card center"><div class="big-ok">${I.ok}</div><h2>Llegaste a ${e.destino}</h2>
+     <p>Viaje simulado completado en ${a.t} min.</p><button class="btn" onclick="home()">Volver al inicio</button></div>`;
+  const restante = a.seg.slice(i).reduce((t,x)=>t+x.min,0);
+  return `<div class="banner ${next.m==="trans"?"warn":"info"}"><div style="color:${next.m==="trans"?"#C26A00":"var(--azul)"}">${I.bell}</div>
+    <div><b>${next.m==="trans"?"Próximo transbordo":(i===a.seg.length-1?"Llegada al destino":"Próxima bajada")} en ${a.seg.slice(i,a.seg.indexOf(next)).reduce((t,x)=>t+x.min,0)||s.min} min</b>
+    <p>${next.m==="trans"?next.d:(i===a.seg.length-1?"Sigue caminando hasta "+e.destino:"Bájate y "+next.d.charAt(0).toLowerCase()+next.d.slice(1))}.</p></div></div>
+   <div class="card"><div class="row"><b>Tramo actual</b><span style="font-size:13px;color:var(--gris)">Faltan ~${restante} min</span></div>
+     <p style="color:var(--texto);font-size:15px;margin-top:6px">${s.d}</p></div>
+   <div class="card">${stepsHTML(a,{now:i})}</div>
+   <button class="btn" onclick="S.asisPaso++;if(navigator.vibrate)navigator.vibrate(120);render()">Avanzar al siguiente tramo (simulación)</button>
+   <p class="foot">Aviso simulado: el prototipo no usa GPS ni ubicación real.</p>`;
+ },
+ contEsc(){
+  setTitle("Contingencias","Selecciona un escenario · HU-04");
+  return ESC.map(e=>{const c=CONT[e.id];return `<button class="card tap" onclick="go('contingencia',{esc:${e.id},alt:'${c.alt}'})">
+    <div class="row"><span class="badge" style="background:#FFF1E2;color:#C26A00">⚠ ${c.titulo}</span></div>
+    <h2 style="margin-top:8px">${e.origen} → ${e.destino}</h2><p>${c.detalle}</p></button>`}).join("");
+ },
+ contingencia(){
+  const e=esc(S.esc), c=CONT[e.id], a=altOf(e,c.alt), r=altOf(e,c.rec);
+  setTitle("Contingencia",`${e.origen} → ${e.destino} · HU-04`);
+  return `<div class="banner warn"><div style="color:#C26A00">${I.cont}</div><div><b>${c.titulo}</b><p>${c.detalle}</p></div></div>
+   <div class="card">${mapSVG(e,a,{cont:c})}
+    <div class="legend"><span><i style="background:#9AA6B8"></i>Tramo afectado (Alt. ${a.k})</span><span><i class="dot" style="background:#B3261E"></i>Interrupción</span><span>Ruta en color: alternativa ${r.k}</span></div></div>
+   <div class="card"><b>Tramo afectado</b><p>Alternativa ${a.k}, paso ${c.seg+1}: ${a.seg[c.seg].d}</p></div>
+   <div class="banner ok"><div style="color:var(--verde)">${I.ruta}</div><div><b>Ruta alternativa recomendada: Alternativa ${r.k}</b>
+     <p>${r.t} min · ${r.tr} transbordo${r.tr===1?"":"s"} · ${r.cam} m de caminata (${r.t-a.t>=0?"+":""}${r.t-a.t} min respecto de la ruta original).</p></div></div>
+   <button class="btn" onclick="go('itinerario',{alt:'${r.k}',tab:'pasos'})">Usar alternativa ${r.k}</button>`;
+ },
+ accesible(){
+  setTitle("Ruta accesible","Preferencias de movilidad · HU-07");
+  const p=S.pref, t=(k,n,d)=>`<label class="toggle"><span>${n}<small>${d}</small></span><input class="sw" type="checkbox" ${p[k]?"checked":""} onchange="S.pref.${k}=this.checked"></label>`;
+  return `<div class="card">
+    ${t("escaleras","Evitar escaleras","Excluye estaciones y transbordos solo con escaleras")}
+    ${t("ascensor","Priorizar ascensores","Prefiere accesos con ascensor o rampa")}
+    ${t("caminata","Minimizar caminata","Prioriza el menor recorrido a pie")}
+    ${t("transbordos","Evitar transbordos","Prioriza viajes directos")}</div>
+   <label class="f">Escenario</label>
+   <select id="accEsc">${ESC.map(e=>`<option value="${e.id}" ${S.esc==e.id?"selected":""}>${e.origen} → ${e.destino}</option>`).join("")}</select>
+   <button class="btn" onclick="S.esc=+document.getElementById('accEsc').value;go('accResultado')">${I.acc} Buscar ruta accesible</button>`;
+ },
+ accResultado(){
+  const e=esc(S.esc), p=S.pref, excl=NO_ACC[e.id];
+  let cand=e.alts.filter(a=> !(p.escaleras||p.ascensor) || !excl[a.k]);
+  if(!cand.length) cand=[...e.alts];
+  cand.sort((x,y)=> p.transbordos? x.tr-y.tr||x.t-y.t : p.caminata? x.cam-y.cam||x.t-y.t : x.t-y.t);
+  const a=cand[0]; S.alt=a.k;
+  setTitle("Ruta accesible",`${e.origen} → ${e.destino} · HU-07`);
+  const exList=Object.entries(excl).filter(([k])=>(p.escaleras||p.ascensor)&&k!==a.k);
+  return `<div class="banner ok"><div style="color:var(--verde)">${I.acc}</div><div><b>Ruta accesible: Alternativa ${a.k}</b>
+     <p>Cumple con tus preferencias${[p.escaleras&&"sin escaleras",p.ascensor&&"con ascensores",p.caminata&&"caminata mínima",p.transbordos&&"menos transbordos"].filter(Boolean).map(x=>" · "+x).join("")}.</p></div></div>
+   <div class="card">${metrics(a)}</div>
+   <div class="card">${stepsHTML(a,{acc:true})}</div>
+   ${exList.length?`<div class="card"><b>Elementos excluidos</b>${exList.map(([k,v])=>`<p>✕ Alternativa ${k}: ${v}</p>`).join("")}</div>`:""}
+   <div class="card">${mapSVG(e,a)}${legend(a)}</div>
+   <button class="btn sec" onclick="go('asistencia',{asisPaso:0})">${I.bell} Iniciar asistencia</button>`;
+ },
+ incidencia(){
+  setTitle("Reportar incidencia","HU-08");
+  const cats=["Bus no pasó","Ascensor fuera de servicio","Aglomeración","Paradero dañado","Seguridad","Otro"];
+  return `<div class="card"><label class="f" style="margin-top:0">Categoría *</label>
+    <div class="opts">${cats.map(c=>`<button class="opt ${S.inc.cat===c?"on":""}" onclick="S.inc.cat='${c}';render()">${c}</button>`).join("")}</div>
+    <label class="f">Escenario / sector</label>
+    <select onchange="S.inc.esc=this.value">${ESC.map(e=>`<option value="${e.id}" ${S.inc.esc==e.id?"selected":""}>${e.origen} → ${e.destino}</option>`).join("")}</select>
+    <label class="f">Ubicación *</label>
+    <input type="text" id="incLugar" placeholder="Ej: Estación Ñuble, andén Línea 6" value="${S.inc.lugar.replace(/"/g,"&quot;")}" oninput="S.inc.lugar=this.value">
+    <label class="f">Descripción (opcional)</label>
+    <textarea id="incDesc" placeholder="Describe brevemente la situación" oninput="S.inc.desc=this.value">${S.inc.desc.replace(/</g,"&lt;")}</textarea>
+    <div id="incErr" class="err"></div>
+    <button class="btn" onclick="enviarIncidencia()">Enviar reporte</button></div>
+   <p class="foot">El reporte queda solo en este dispositivo (simulado). No se envían datos personales ni ubicación real.</p>`;
+ },
+ incOk(){
+  setTitle("Reporte enviado","HU-08");
+  const i=S.incLast;
+  return `<div class="card center"><div class="big-ok">${I.ok}</div><h2>¡Gracias por informar!</h2>
+    <p>Tu reporte fue registrado con el folio</p><p style="font-size:22px;font-weight:800;color:var(--azul)">${i.folio}</p></div>
+   <div class="card"><table><tr><td>Categoría</td><td>${i.cat}</td></tr><tr><td>Ubicación</td><td>${i.lugar.replace(/</g,"&lt;")}</td></tr>
+     <tr><td>Escenario</td><td>${esc(i.esc).origen} → ${esc(i.esc).destino}</td></tr><tr><td>Fecha</td><td>${i.fecha}</td></tr><tr><td>Estado</td><td>Recibido (simulado)</td></tr></table></div>
+   <button class="btn" onclick="home()">Volver al inicio</button>`;
+ },
+ datos(){
+  setTitle("Estado de los datos","Cobertura y calidad · HU-09");
+  const k=(n,d,l)=>`<div class="kpi"><b>${n}</b><span>${l}</span><div class="bar"><i style="width:100%"></i></div></div>`;
+  return `<div class="banner ok"><div style="color:var(--verde)">${I.dat}</div><div><b>Estado: Operativo</b><p>Versión 2.0 ET · Última actualización 27/11/2026</p></div></div>
+   <div class="kpis">${k("9/9","","Historias representadas")}${k("3/3","","Escenarios configurados")}${k("9/9","","Alternativas documentadas")}${k("9/9","","Mapas ilustrativos")}</div>
+   <div class="card"><h2>Estado por escenario</h2><table>${ESC.map(e=>`<tr><td>${e.origen} → ${e.destino}</td><td style="text-align:right;white-space:nowrap"><span class="badge oc-Bajo">✓ 3 alt. · 3 mapas</span></td></tr>`).join("")}</table></div>
+   <div class="card"><h2>Fuentes</h2><p>Escenarios académicos definidos por el equipo y valores simulados de tiempo, transbordos, caminata y ocupación.</p>
+     <h2 style="margin-top:12px">Tipos de información</h2><p>Itinerarios · Mapas ilustrativos · Ocupación estimada · Contingencias · Accesibilidad · Incidencias</p></div>
+   <div class="card"><h2>Cronología de cambios</h2><div class="tl">
+     <div>12/09/2026 · v1.0<small>Visión, alcance y requisitos</small></div>
+     <div>22/10/2026 · v2.0<small>Historias, backlog y estimación</small></div>
+     <div>26/11/2026 · v3.0<small>Sprint 1, bitácora y prototipo inicial</small></div>
+     <div>27/11/2026 · 2.0 ET<small>Tres escenarios, nueve mapas, contingencia y panel de datos</small></div></div></div>
+   <div class="card"><h2>Limitaciones conocidas</h2>
+     <p>• Sin GPS ni ubicación real del usuario.</p><p>• Sin APIs oficiales ni datos en tiempo real.</p>
+     <p>• Mapas ilustrativos, no cartográficos.</p><p>• Sin inicio de sesión ni pagos.</p><p>• Los datos simulados no representan información oficial.</p></div>
+   <div class="card"><h2>Ficha técnica</h2><table>
+     <tr><td>Producto</td><td>PlanificaRed Santiago</td></tr><tr><td>Versión</td><td>2.0 ET (app Android)</td></tr>
+     <tr><td>Cobertura</td><td>HU-01 a HU-09</td></tr><tr><td>Equipo</td><td>Samuel Montaña Arellano · Juan Domingo González Riveros</td></tr>
+     <tr><td>Asignatura</td><td>RQY1101 · Ingeniería de Requisitos</td></tr></table></div>`;
+ }
+};
+const AFTER = {};
+
+function enviarIncidencia(){
+  const err=document.getElementById("incErr");
+  if(!S.inc.cat){ err.textContent="Selecciona una categoría."; return; }
+  if(S.inc.lugar.trim().length<3){ err.textContent="Indica la ubicación (mínimo 3 caracteres)."; return; }
+  const d=new Date();
+  S.incLast={...S.inc, folio:"INC-"+String(d.getFullYear()).slice(2)+String(Math.floor(1000+Math.random()*9000)),
+    fecha:d.toLocaleDateString("es-CL")+" "+d.toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit"})};
+  try{ const h=JSON.parse(localStorage.getItem("incidencias")||"[]"); h.push(S.incLast); localStorage.setItem("incidencias",JSON.stringify(h)); }catch(e){}
+  S.inc={cat:null, esc:"1", lugar:"", desc:""};
+  replace("incOk");
+}
+
+S.stack=["inicio"]; render();
+</script>
+</body>
+</html>
